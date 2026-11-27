@@ -1,0 +1,981 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Parcial — Mecanización Agrícola | Universidad del Tolima</title>
+<style>
+/* ── RESET & BASE ─────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; font-family: 'Segoe UI', Arial, sans-serif; font-size: 16px;
+  background: #f0f4f0; color: #1a1a1a; user-select: none; -webkit-user-select: none; }
+img { pointer-events: none; -webkit-user-drag: none; user-drag: none; draggable: false; }
+
+/* ── VARIABLES ───────────────────────────────────────────── */
+:root {
+  --verde:   #2e7d32;
+  --verde2:  #43a047;
+  --gris:    #546e7a;
+  --gris2:   #eceff1;
+  --rojo:    #c62828;
+  --amarillo:#f9a825;
+  --blanco:  #ffffff;
+  --shadow:  0 2px 12px rgba(0,0,0,.12);
+}
+
+/* ── MARCA DE AGUA ───────────────────────────────────────── */
+#watermark {
+  position: fixed; inset: 0; pointer-events: none; z-index: 9999;
+  display: none; overflow: hidden;
+}
+#watermark span {
+  position: absolute; white-space: nowrap; font-size: 1rem; opacity: .08;
+  color: #000; font-weight: bold; transform: rotate(-35deg);
+}
+
+/* ── PANTALLAS ───────────────────────────────────────────── */
+.screen { display: none; min-height: 100vh; }
+.screen.active { display: flex; flex-direction: column; }
+
+/* ── LOGIN ───────────────────────────────────────────────── */
+#screen-login {
+  align-items: center; justify-content: center;
+  background: linear-gradient(135deg, #1b5e20 0%, #2e7d32 60%, #388e3c 100%);
+}
+.login-box {
+  background: var(--blanco); border-radius: 12px; padding: 2.5rem 2rem;
+  width: 100%; max-width: 440px; box-shadow: var(--shadow);
+}
+.login-box .ut-logo {
+  text-align: center; margin-bottom: 1.2rem;
+}
+.login-box h1 { font-size: 1.1rem; color: var(--verde); text-align: center;
+  line-height: 1.4; margin-bottom: .3rem; }
+.login-box h2 { font-size: .9rem; color: var(--gris); text-align: center;
+  margin-bottom: 1.5rem; font-weight: 400; }
+.form-group { margin-bottom: 1rem; }
+.form-group label { display: block; font-size: .85rem; color: var(--gris);
+  margin-bottom: .3rem; font-weight: 600; }
+.form-group input {
+  width: 100%; padding: .65rem .8rem; border: 1.5px solid #cfd8dc;
+  border-radius: 7px; font-size: .95rem; outline: none; transition: border .2s;
+}
+.form-group input:focus { border-color: var(--verde2); }
+.btn-primary {
+  width: 100%; padding: .75rem; background: var(--verde); color: #fff;
+  border: none; border-radius: 8px; font-size: 1rem; font-weight: 600;
+  cursor: pointer; transition: background .2s; margin-top: .5rem;
+}
+.btn-primary:hover { background: var(--verde2); }
+.btn-primary:disabled { background: #aaa; cursor: not-allowed; }
+.msg-error {
+  background: #ffebee; color: var(--rojo); border: 1px solid #ef9a9a;
+  border-radius: 7px; padding: .6rem .9rem; font-size: .88rem;
+  margin-top: .8rem; display: none;
+}
+.msg-info {
+  background: #e8f5e9; color: var(--verde); border: 1px solid #a5d6a7;
+  border-radius: 7px; padding: .6rem .9rem; font-size: .88rem;
+  margin-top: .8rem; display: none;
+}
+
+/* ── INSTRUCCIONES ───────────────────────────────────────── */
+#screen-instrucciones {
+  align-items: center; justify-content: center;
+  background: var(--gris2);
+}
+.instrucciones-box {
+  background: var(--blanco); border-radius: 12px; padding: 2.2rem 2rem;
+  width: 100%; max-width: 600px; box-shadow: var(--shadow); margin: 1rem;
+}
+.instrucciones-box h2 { color: var(--verde); margin-bottom: 1rem; font-size: 1.2rem; }
+.instrucciones-box ul { padding-left: 1.4rem; margin-bottom: 1.2rem; }
+.instrucciones-box ul li { margin-bottom: .5rem; font-size: .95rem; }
+.check-aceptar { display: flex; align-items: center; gap: .6rem;
+  margin: 1rem 0; font-size: .95rem; }
+.check-aceptar input[type=checkbox] { width: 18px; height: 18px; cursor: pointer; }
+.advertencia-box {
+  background: #fff8e1; border-left: 4px solid var(--amarillo);
+  border-radius: 6px; padding: .7rem 1rem; margin: .8rem 0; font-size: .9rem;
+}
+
+/* ── EXAMEN ──────────────────────────────────────────────── */
+#screen-examen {
+  flex-direction: column; background: #f5f7f5; min-height: 100vh;
+}
+
+/* Header */
+.exam-header {
+  background: var(--verde); color: var(--blanco);
+  padding: .6rem 1.2rem; display: flex; align-items: center;
+  gap: 1.2rem; flex-wrap: wrap; position: sticky; top: 0; z-index: 100;
+  box-shadow: 0 2px 6px rgba(0,0,0,.2);
+}
+.exam-header .title { font-weight: 700; font-size: .95rem; flex: 1 0 150px; }
+.exam-header .info-pill {
+  background: rgba(255,255,255,.18); border-radius: 20px;
+  padding: .2rem .7rem; font-size: .82rem; white-space: nowrap;
+}
+#timer {
+  font-size: 1.1rem; font-weight: 800; letter-spacing: 1px;
+  background: rgba(255,255,255,.2); border-radius: 8px; padding: .2rem .7rem;
+}
+#timer.warning { background: var(--rojo) !important; animation: blink 1s infinite; }
+@keyframes blink { 50% { opacity: .6; } }
+#save-indicator {
+  font-size: .75rem; opacity: .85;
+}
+#infraction-counter {
+  color: var(--amarillo); font-weight: 700; font-size: .85rem;
+}
+#infraction-counter.danger { color: #ff5252; }
+
+/* Cuerpo del examen */
+.exam-body {
+  display: flex; flex: 1; gap: 0; max-width: 1100px; margin: 0 auto;
+  width: 100%; padding: 1rem; gap: 1rem;
+}
+
+/* Panel de navegación */
+.nav-panel {
+  width: 200px; flex-shrink: 0;
+}
+.nav-panel h4 {
+  font-size: .82rem; color: var(--gris); text-transform: uppercase;
+  letter-spacing: .5px; margin-bottom: .5rem;
+}
+.nav-grid {
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px;
+}
+.nav-btn {
+  aspect-ratio: 1; border: 2px solid #cfd8dc; background: var(--blanco);
+  border-radius: 7px; font-size: .82rem; font-weight: 700; cursor: pointer;
+  transition: all .15s; color: var(--gris);
+}
+.nav-btn.respondida { background: var(--verde); border-color: var(--verde); color: #fff; }
+.nav-btn.actual { border-color: var(--amarillo); box-shadow: 0 0 0 2px var(--amarillo); }
+.progress-info {
+  margin-top: .7rem; font-size: .8rem; color: var(--gris);
+  background: var(--blanco); border-radius: 8px; padding: .5rem .8rem;
+}
+
+/* Pregunta */
+.question-area { flex: 1; }
+.question-card {
+  background: var(--blanco); border-radius: 12px;
+  padding: 1.5rem 1.8rem; box-shadow: var(--shadow);
+}
+.q-numero {
+  font-size: .78rem; font-weight: 700; color: var(--verde2);
+  text-transform: uppercase; letter-spacing: .5px; margin-bottom: .4rem;
+}
+.q-enunciado {
+  font-size: 1.05rem; line-height: 1.6; margin-bottom: 1.2rem; font-weight: 500;
+}
+.q-imagen {
+  margin: .8rem 0 1.2rem; text-align: center;
+}
+.q-imagen img {
+  max-width: 100%; max-height: 300px; border-radius: 8px;
+  border: 1px solid #e0e0e0; cursor: zoom-in;
+}
+.opciones { list-style: none; display: flex; flex-direction: column; gap: .55rem; }
+.opcion-label {
+  display: flex; align-items: flex-start; gap: .8rem;
+  background: #f9fafb; border: 2px solid transparent; border-radius: 10px;
+  padding: .75rem 1rem; cursor: pointer; transition: all .15s; font-size: .97rem;
+}
+.opcion-label:hover { background: #e8f5e9; border-color: var(--verde2); }
+.opcion-label.selected { background: #e8f5e9; border-color: var(--verde); }
+.opcion-label input { margin-top: .15rem; flex-shrink: 0; }
+.opcion-letra {
+  font-weight: 700; color: var(--verde); min-width: 20px;
+}
+.multiple-hint {
+  font-size: .8rem; color: var(--gris); font-style: italic;
+  margin-bottom: .6rem;
+}
+
+/* Botones de navegación de pregunta */
+.q-nav-buttons {
+  display: flex; justify-content: space-between; align-items: center;
+  margin-top: 1.2rem;
+}
+.btn-nav {
+  padding: .55rem 1.2rem; border-radius: 8px; border: 2px solid var(--verde);
+  background: var(--blanco); color: var(--verde); font-weight: 700; cursor: pointer;
+  transition: all .15s;
+}
+.btn-nav:hover:not(:disabled) { background: var(--verde); color: #fff; }
+.btn-nav:disabled { opacity: .3; cursor: default; }
+.btn-finalizar {
+  padding: .55rem 1.4rem; border-radius: 8px; border: none;
+  background: #c62828; color: #fff; font-weight: 700; cursor: pointer;
+  transition: background .15s;
+}
+.btn-finalizar:hover { background: #b71c1c; }
+
+/* ── MODALES ─────────────────────────────────────────────── */
+.modal-backdrop {
+  display: none; position: fixed; inset: 0; background: rgba(0,0,0,.7);
+  z-index: 10000; align-items: center; justify-content: center;
+}
+.modal-backdrop.show { display: flex; }
+.modal-box {
+  background: var(--blanco); border-radius: 14px; padding: 2rem;
+  max-width: 450px; width: 90%; box-shadow: 0 8px 40px rgba(0,0,0,.3);
+  text-align: center;
+}
+.modal-box.amarillo { border-top: 6px solid var(--amarillo); }
+.modal-box.rojo     { border-top: 6px solid var(--rojo); }
+.modal-box h3 { font-size: 1.15rem; margin-bottom: .8rem; }
+.modal-box p  { font-size: .95rem; color: #555; margin-bottom: 1.2rem; line-height: 1.5; }
+.modal-btn {
+  display: inline-block; padding: .65rem 1.5rem; border-radius: 8px;
+  border: none; font-weight: 700; cursor: pointer; font-size: .95rem;
+}
+.modal-btn.verde  { background: var(--verde); color: #fff; }
+.modal-btn.rojo   { background: var(--rojo); color: #fff; }
+
+/* ── CONFIRMACIÓN FINAL ──────────────────────────────────── */
+#screen-confirmacion {
+  align-items: center; justify-content: center;
+  background: linear-gradient(135deg, #1b5e20, #2e7d32);
+}
+.confirm-box {
+  background: var(--blanco); border-radius: 14px; padding: 2.5rem 2rem;
+  max-width: 480px; width: 90%; text-align: center; box-shadow: var(--shadow);
+}
+.confirm-box .check-icon { font-size: 3rem; margin-bottom: .8rem; }
+.confirm-box h2 { color: var(--verde); margin-bottom: .6rem; }
+.confirm-box p { color: #555; margin-bottom: .5rem; }
+.confirm-code {
+  font-size: 1.5rem; font-weight: 800; letter-spacing: 3px;
+  color: var(--verde); background: #e8f5e9; border-radius: 8px;
+  padding: .5rem 1rem; display: inline-block; margin: .8rem 0;
+}
+
+/* ── LIGHTBOX ────────────────────────────────────────────── */
+#lightbox {
+  display: none; position: fixed; inset: 0; background: rgba(0,0,0,.85);
+  z-index: 20000; align-items: center; justify-content: center; cursor: zoom-out;
+}
+#lightbox.show { display: flex; }
+#lightbox img { max-width: 90vw; max-height: 90vh; border-radius: 8px; }
+
+/* ── RESPONSIVE ──────────────────────────────────────────── */
+@media (max-width: 700px) {
+  .exam-body { flex-direction: column; padding: .5rem; }
+  .nav-panel { width: 100%; }
+  .nav-grid { grid-template-columns: repeat(5, 1fr); }
+  .exam-header { gap: .5rem; }
+}
+</style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════════════════════════
+     MARCA DE AGUA
+══════════════════════════════════════════════════════════ -->
+<div id="watermark"></div>
+
+<!-- ══════════════════════════════════════════════════════════
+     PANTALLA 1 — LOGIN
+══════════════════════════════════════════════════════════ -->
+<div id="screen-login" class="screen active">
+  <div class="login-box">
+    <div class="ut-logo">
+      <div style="font-size:1.6rem;">🌿</div>
+      <div style="font-weight:700;color:#2e7d32;font-size:1rem;">Universidad del Tolima</div>
+      <div style="font-size:.8rem;color:#546e7a;">Facultad de Ingeniería Agronómica</div>
+    </div>
+    <h1>Parcial Final — Mecanización Agrícola</h1>
+    <h2>Docente: Hery Santiago Caicedo</h2>
+
+    <div class="form-group">
+      <label>Nombre completo</label>
+      <input type="text" id="inp-nombre" placeholder="Como aparece en el carné" autocomplete="off">
+    </div>
+    <div class="form-group">
+      <label>Código estudiantil</label>
+      <input type="text" id="inp-codigo" placeholder="Ej: 20232345" autocomplete="off">
+    </div>
+    <div class="form-group">
+      <label>Correo institucional</label>
+      <input type="email" id="inp-correo" placeholder="xxxx@ut.edu.co" autocomplete="off">
+    </div>
+    <div class="form-group">
+      <label>Clave del parcial</label>
+      <input type="text" id="inp-clave" placeholder="La escribe el docente en el tablero"
+             autocomplete="off" maxlength="20" style="letter-spacing:2px;font-weight:700;">
+    </div>
+
+    <button class="btn-primary" id="btn-login" onclick="doLogin()">Continuar →</button>
+    <div class="msg-error" id="login-error"></div>
+    <div class="msg-info"  id="login-info"></div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════
+     PANTALLA 2 — INSTRUCCIONES
+══════════════════════════════════════════════════════════ -->
+<div id="screen-instrucciones" class="screen">
+  <div class="instrucciones-box">
+    <h2>📋 Instrucciones del parcial</h2>
+    <ul>
+      <li><strong>20 preguntas</strong> de selección múltiple con única respuesta.</li>
+      <li>Tienes <strong>120 minutos</strong> para completarlo. El tiempo corre en el servidor.</li>
+      <li>Puedes navegar entre preguntas usando los botones o el panel lateral.</li>
+      <li>Las respuestas se <strong>guardan automáticamente</strong> cada vez que seleccionas una opción.</li>
+      <li>Debes permanecer en <strong>pantalla completa</strong> durante todo el examen.</li>
+    </ul>
+
+    <div class="advertencia-box">
+      ⚠️ <strong>Sistema de infracciones:</strong><br>
+      Salir de pantalla completa, cambiar de pestaña o minimizar la ventana cuenta como una infracción.
+      A la <strong>1.ª</strong> y <strong>2.ª</strong> infracción recibirás una advertencia.
+      A la <strong>3.ª</strong>, el parcial se <em>enviará automáticamente</em> con lo que lleves respondido.
+    </div>
+
+    <div class="advertencia-box" style="border-color:#c62828;background:#fff5f5;">
+      🚫 <strong>Prohibido:</strong> clic derecho, copiar, pegar, Alt+Tab, cambiar de aplicación, F12, abrir inspector.
+    </div>
+
+    <div class="check-aceptar">
+      <input type="checkbox" id="chk-acepta" onchange="toggleIniciar()">
+      <label for="chk-acepta">He leído y acepto las condiciones del parcial.</label>
+    </div>
+
+    <button class="btn-primary" id="btn-iniciar" onclick="iniciarExamen()" disabled>
+      🔒 Iniciar parcial en pantalla completa
+    </button>
+    <div class="msg-error" id="instr-error"></div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════
+     PANTALLA 3 — EXAMEN
+══════════════════════════════════════════════════════════ -->
+<div id="screen-examen" class="screen">
+
+  <!-- Header fijo -->
+  <div class="exam-header">
+    <div class="title" id="hdr-nombre">Estudiante</div>
+    <div class="info-pill" id="hdr-codigo">Código</div>
+    <div id="timer">00:00</div>
+    <div class="info-pill" id="respondidas-ctr">Respondidas: 0/20</div>
+    <div id="infraction-counter">⚠️ Advertencias: 0/2</div>
+    <div id="save-indicator">💾 —</div>
+  </div>
+
+  <!-- Cuerpo -->
+  <div class="exam-body">
+
+    <!-- Panel navegación -->
+    <div class="nav-panel">
+      <h4>Navegación</h4>
+      <div class="nav-grid" id="nav-grid"></div>
+      <div class="progress-info" id="progress-info">0 de 20 respondidas</div>
+    </div>
+
+    <!-- Pregunta actual -->
+    <div class="question-area">
+      <div class="question-card">
+        <div class="q-numero" id="q-numero">Pregunta 1 de 20</div>
+        <div class="q-enunciado" id="q-enunciado"></div>
+        <div class="q-imagen" id="q-imagen" style="display:none">
+          <img id="q-img" src="" alt="Imagen de la pregunta" onclick="openLightbox(this.src)">
+        </div>
+        <div class="multiple-hint" id="multiple-hint" style="display:none">
+          Seleccione todas las que apliquen.
+        </div>
+        <ul class="opciones" id="opciones-list"></ul>
+        <div class="q-nav-buttons">
+          <button class="btn-nav" id="btn-anterior" onclick="navQ(-1)" disabled>← Anterior</button>
+          <button class="btn-finalizar" onclick="confirmarFinalizar()">Finalizar y enviar</button>
+          <button class="btn-nav" id="btn-siguiente" onclick="navQ(1)">Siguiente →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════
+     PANTALLA 4 — CONFIRMACIÓN
+══════════════════════════════════════════════════════════ -->
+<div id="screen-confirmacion" class="screen">
+  <div class="confirm-box">
+    <div class="check-icon">✅</div>
+    <h2>¡Parcial enviado!</h2>
+    <p id="conf-mensaje">Tu parcial fue enviado correctamente.</p>
+    <div class="confirm-code" id="conf-codigo">——</div>
+    <p style="font-size:.82rem;color:#888;">Guarda este código como comprobante de envío.</p>
+    <p style="margin-top:1rem;font-size:.9rem;color:#555;">
+      El docente publicará los resultados después de revisar los parciales.
+    </p>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════
+     MODALES
+══════════════════════════════════════════════════════════ -->
+<!-- Modal advertencia 1 -->
+<div class="modal-backdrop" id="modal-adv1">
+  <div class="modal-box amarillo">
+    <h3>⚠️ Advertencia 1 de 2</h3>
+    <p>Saliste del examen. A la <strong>tercera salida</strong> el parcial se enviará automáticamente con tus respuestas actuales.</p>
+    <button class="modal-btn verde" onclick="volverAlExamen()">Volver al examen</button>
+  </div>
+</div>
+
+<!-- Modal advertencia 2 -->
+<div class="modal-backdrop" id="modal-adv2">
+  <div class="modal-box rojo">
+    <h3>🚨 Advertencia 2 de 2</h3>
+    <p style="color:#c62828;font-weight:700;">¡ÚLTIMA ADVERTENCIA!</p>
+    <p>La próxima salida del examen cerrará tu parcial automáticamente.</p>
+    <button class="modal-btn rojo" onclick="volverAlExamen()">Entendido — Volver al examen</button>
+  </div>
+</div>
+
+<!-- Modal cierre por infracciones -->
+<div class="modal-backdrop" id="modal-cierre">
+  <div class="modal-box rojo">
+    <h3>🔒 Parcial cerrado</h3>
+    <p>Tu parcial fue cerrado automáticamente por infracciones al reglamento. Tus respuestas hasta este momento fueron guardadas.</p>
+    <p id="modal-cierre-codigo" style="font-weight:700;color:#c62828;"></p>
+  </div>
+</div>
+
+<!-- Modal confirmar finalizar -->
+<div class="modal-backdrop" id="modal-finalizar">
+  <div class="modal-box">
+    <h3>Confirmar envío</h3>
+    <p id="modal-fin-msg">¿Estás seguro de que deseas enviar el parcial?</p>
+    <div style="display:flex;gap:1rem;justify-content:center;margin-top:1rem;">
+      <button class="modal-btn verde" onclick="enviarFinal()">Sí, enviar</button>
+      <button class="modal-btn" style="background:#90a4ae;color:#fff"
+              onclick="document.getElementById('modal-finalizar').classList.remove('show')">
+        Cancelar
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Lightbox -->
+<div id="lightbox" onclick="closeLightbox()">
+  <img id="lightbox-img" src="" alt="">
+</div>
+
+<!-- ══════════════════════════════════════════════════════════
+     JAVASCRIPT
+══════════════════════════════════════════════════════════ -->
+<script>
+// ── CONFIGURACIÓN ─────────────────────────────────────────
+const API_URL = 'https://script.google.com/macros/s/AKfycbwrK6n6F479bf-pD2bePYCelIoBOxS9bsx0niDoVCSYPGkrAEE-jDoVhCzI3ZfNPbbkGQ/exec';
+
+// ── ESTADO ────────────────────────────────────────────────
+const STATE = {
+  token: null,
+  nombre: '',
+  codigo: '',
+  preguntas: [],
+  respuestas: {},
+  preguntaActual: 0,
+  tiempoRestante: 0,
+  infracciones: 0,
+  maxAdvertencias: 2,
+  enviando: false,
+  timerInterval: null,
+  saveQueue: {},
+  saveTimeout: null,
+  lastInfraccion: 0,  // timestamp antirrebote
+};
+
+// ── UTILIDADES ────────────────────────────────────────────
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+function showError(id, msg) {
+  const el = document.getElementById(id);
+  el.textContent = msg;
+  el.style.display = 'block';
+}
+
+function hideMsg(id) { document.getElementById(id).style.display = 'none'; }
+
+async function api(action, payload = {}) {
+  const body = JSON.stringify({ action, token: STATE.token, ...payload });
+  const res = await fetch(API_URL, {
+    method: 'POST',
+    body,
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+  });
+  return res.json();
+}
+
+// ── LOGIN ─────────────────────────────────────────────────
+async function doLogin() {
+  const btn = document.getElementById('btn-login');
+  btn.disabled = true;
+
+  const nombre = document.getElementById('inp-nombre').value.trim();
+  const codigo = document.getElementById('inp-codigo').value.trim();
+  const correo = document.getElementById('inp-correo').value.trim().toLowerCase();
+  const clave  = document.getElementById('inp-clave').value.trim();
+
+  hideMsg('login-error'); hideMsg('login-info');
+
+  if (!nombre || !codigo || !correo || !clave) {
+    showError('login-error', 'Completa todos los campos.');
+    btn.disabled = false; return;
+  }
+  if (!correo.endsWith('@ut.edu.co')) {
+    showError('login-error', 'El correo debe terminar en @ut.edu.co');
+    btn.disabled = false; return;
+  }
+
+  try {
+    const r = await api('login', { nombre, codigo, correo, clave_parcial: clave });
+    if (!r.ok) { showError('login-error', r.error); btn.disabled = false; return; }
+
+    STATE.nombre = r.nombre || nombre;
+    STATE.codigo = codigo;
+    STATE.correo = correo;
+
+    if (r.accion === 'reanudar') {
+      STATE.token = r.token;
+      document.getElementById('login-info').textContent =
+        'Sesión anterior detectada. Reanudando tu parcial...';
+      document.getElementById('login-info').style.display = 'block';
+      setTimeout(() => cargarSesionExistente(), 800);
+    } else {
+      showScreen('screen-instrucciones');
+    }
+  } catch(e) {
+    showError('login-error', 'Error de conexión. Verifica el internet e intenta de nuevo.');
+    btn.disabled = false;
+  }
+}
+
+async function cargarSesionExistente() {
+  try {
+    const r = await api('estado');
+    if (!r.ok) { alert(r.error); return; }
+    arrancarExamen(r);
+  } catch(e) {
+    alert('Error al reanudar. Intenta de nuevo.');
+  }
+}
+
+// ── INSTRUCCIONES ─────────────────────────────────────────
+function toggleIniciar() {
+  document.getElementById('btn-iniciar').disabled =
+    !document.getElementById('chk-acepta').checked;
+}
+
+async function iniciarExamen() {
+  const btn = document.getElementById('btn-iniciar');
+  btn.disabled = true;
+
+  // Pantalla completa obligatoria
+  if (!document.fullscreenEnabled) {
+    showError('instr-error', 'Tu navegador no soporta pantalla completa. Usa Chrome o Firefox.');
+    btn.disabled = false; return;
+  }
+
+  try { await document.documentElement.requestFullscreen(); }
+  catch(e) {
+    showError('instr-error', 'No se pudo activar pantalla completa. Acepta el permiso e intenta de nuevo.');
+    btn.disabled = false; return;
+  }
+
+  try {
+    const r = await api('iniciar', {
+      nombre: STATE.nombre,
+      codigo: STATE.codigo,
+      correo: STATE.correo,
+      userAgent: navigator.userAgent,
+    });
+    if (!r.ok) { showError('instr-error', r.error); btn.disabled = false; return; }
+    arrancarExamen(r);
+  } catch(e) {
+    showError('instr-error', 'Error de conexión al iniciar. Intenta de nuevo.');
+    btn.disabled = false;
+  }
+}
+
+// ── ARRANCAR EXAMEN ───────────────────────────────────────
+function arrancarExamen(r) {
+  STATE.token         = r.token || STATE.token;
+  STATE.preguntas     = r.preguntas || [];
+  STATE.respuestas    = r.respuestas || {};
+  STATE.tiempoRestante= r.tiempo_restante || 7200;
+  STATE.infracciones  = r.infracciones || 0;
+
+  document.getElementById('hdr-nombre').textContent = STATE.nombre;
+  document.getElementById('hdr-codigo').textContent = STATE.codigo;
+
+  renderWatermark();
+  buildNavGrid();
+  renderPregunta(STATE.preguntaActual);
+  updateInfractionUI();
+  startTimer();
+  registrarEventosSeguridad();
+
+  showScreen('screen-examen');
+}
+
+// ── MARCA DE AGUA ─────────────────────────────────────────
+function renderWatermark() {
+  const wm = document.getElementById('watermark');
+  wm.style.display = 'block';
+  const texto = `${STATE.nombre} ${STATE.codigo}`;
+  wm.innerHTML = '';
+  for (let i = 0; i < 20; i++) {
+    const span = document.createElement('span');
+    span.textContent = texto;
+    span.style.top  = `${Math.random() * 90}%`;
+    span.style.left = `${Math.random() * 80}%`;
+    wm.appendChild(span);
+  }
+}
+
+// ── TEMPORIZADOR ──────────────────────────────────────────
+function startTimer() {
+  if (STATE.timerInterval) clearInterval(STATE.timerInterval);
+  STATE.timerInterval = setInterval(() => {
+    STATE.tiempoRestante--;
+    if (STATE.tiempoRestante <= 0) {
+      clearInterval(STATE.timerInterval);
+      enviarFinal(true); // tiempo agotado
+      return;
+    }
+    renderTimer();
+  }, 1000);
+  renderTimer();
+}
+
+function renderTimer() {
+  const m = Math.floor(STATE.tiempoRestante / 60);
+  const s = STATE.tiempoRestante % 60;
+  const el = document.getElementById('timer');
+  el.textContent = `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+  el.classList.toggle('warning', STATE.tiempoRestante < 600);
+}
+
+// ── PANEL DE NAVEGACIÓN ───────────────────────────────────
+function buildNavGrid() {
+  const grid = document.getElementById('nav-grid');
+  grid.innerHTML = '';
+  STATE.preguntas.forEach((_, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'nav-btn';
+    btn.textContent = i + 1;
+    btn.onclick = () => { STATE.preguntaActual = i; renderPregunta(i); };
+    btn.id = `nav-btn-${i}`;
+    grid.appendChild(btn);
+  });
+  updateNavGrid();
+}
+
+function updateNavGrid() {
+  const total = STATE.preguntas.length;
+  let respondidas = 0;
+  STATE.preguntas.forEach((q, i) => {
+    const btn = document.getElementById(`nav-btn-${i}`);
+    if (!btn) return;
+    btn.className = 'nav-btn';
+    if (STATE.respuestas[q.id]) { btn.classList.add('respondida'); respondidas++; }
+    if (i === STATE.preguntaActual) btn.classList.add('actual');
+  });
+  document.getElementById('respondidas-ctr').textContent = `Respondidas: ${respondidas}/${total}`;
+  document.getElementById('progress-info').textContent   = `${respondidas} de ${total} respondidas`;
+}
+
+// ── RENDERIZAR PREGUNTA ───────────────────────────────────
+function renderPregunta(idx) {
+  const q   = STATE.preguntas[idx];
+  const tot = STATE.preguntas.length;
+
+  document.getElementById('q-numero').textContent = `Pregunta ${idx+1} de ${tot}`;
+  document.getElementById('q-enunciado').textContent = q.enunciado;
+
+  // Imagen
+  const imgDiv = document.getElementById('q-imagen');
+  const imgEl  = document.getElementById('q-img');
+  if (q.url_imagen && q.url_imagen.trim()) {
+    imgEl.src = q.url_imagen;
+    imgEl.oncontextmenu = e => e.preventDefault();
+    imgDiv.style.display = 'block';
+  } else {
+    imgDiv.style.display = 'none';
+  }
+
+  // Hint múltiple
+  document.getElementById('multiple-hint').style.display =
+    q.tipo === 'MULTIPLE' ? 'block' : 'none';
+
+  // Opciones
+  const lista = document.getElementById('opciones-list');
+  lista.innerHTML = '';
+  const seleccionado = STATE.respuestas[q.id] || '';
+
+  q.opciones.forEach(opc => {
+    const li = document.createElement('li');
+
+    if (q.tipo === 'MULTIPLE') {
+      const selArr = seleccionado ? seleccionado.split(',') : [];
+      const checked = selArr.includes(opc.letra);
+      li.innerHTML = `
+        <label class="opcion-label ${checked ? 'selected' : ''}">
+          <input type="checkbox" value="${opc.letra}"
+            ${checked ? 'checked' : ''} onchange="responderMultiple('${q.id}')">
+          <span class="opcion-letra">${opc.letra}</span>
+          <span>${opc.texto}</span>
+        </label>`;
+    } else {
+      const checked = seleccionado === opc.letra;
+      li.innerHTML = `
+        <label class="opcion-label ${checked ? 'selected' : ''}">
+          <input type="radio" name="q${idx}" value="${opc.letra}"
+            ${checked ? 'checked' : ''} onchange="responderUnica('${q.id}', '${opc.letra}')">
+          <span class="opcion-letra">${opc.letra}</span>
+          <span>${opc.texto}</span>
+        </label>`;
+    }
+    lista.appendChild(li);
+  });
+
+  // Botones anterior / siguiente
+  document.getElementById('btn-anterior').disabled = (idx === 0);
+  document.getElementById('btn-siguiente').disabled = (idx === tot - 1);
+
+  updateNavGrid();
+}
+
+function navQ(dir) {
+  const nuevo = STATE.preguntaActual + dir;
+  if (nuevo < 0 || nuevo >= STATE.preguntas.length) return;
+  STATE.preguntaActual = nuevo;
+  renderPregunta(nuevo);
+}
+
+// ── GUARDAR RESPUESTAS ────────────────────────────────────
+function responderUnica(qId, letra) {
+  STATE.respuestas[qId] = letra;
+  updateNavGrid();
+  scheduleAutoSave(qId, letra);
+  // Resaltar opción seleccionada
+  document.querySelectorAll('.opcion-label').forEach(l => {
+    l.classList.toggle('selected', l.querySelector('input').value === letra);
+  });
+}
+
+function responderMultiple(qId) {
+  const checks = document.querySelectorAll('#opciones-list input[type=checkbox]:checked');
+  const letras = Array.from(checks).map(c => c.value).sort().join(',');
+  STATE.respuestas[qId] = letras;
+  updateNavGrid();
+  scheduleAutoSave(qId, letras);
+  document.querySelectorAll('.opcion-label').forEach(l => {
+    l.classList.toggle('selected', l.querySelector('input').checked);
+  });
+}
+
+function scheduleAutoSave(qId, respuesta) {
+  setSaveIndicator('⏳ Guardando...');
+  if (STATE.saveTimeout) clearTimeout(STATE.saveTimeout);
+  STATE.saveTimeout = setTimeout(() => autoSave(qId, respuesta), 1000);
+}
+
+async function autoSave(qId, respuesta) {
+  try {
+    await api('guardarRespuesta', { id_pregunta: qId, respuesta });
+    setSaveIndicator('💾 Guardado ✓');
+  } catch(e) {
+    setSaveIndicator('⚠️ Sin conexión');
+  }
+}
+
+function setSaveIndicator(text) {
+  document.getElementById('save-indicator').textContent = text;
+}
+
+// ── FINALIZAR ─────────────────────────────────────────────
+function confirmarFinalizar() {
+  const total = STATE.preguntas.length;
+  const respondidas = Object.keys(STATE.respuestas).filter(k => STATE.respuestas[k]).length;
+  const sinRespuesta = total - respondidas;
+
+  let msg = sinRespuesta > 0
+    ? `Tienes ${sinRespuesta} pregunta(s) sin responder. ¿Deseas enviar el parcial de todas formas?`
+    : '¿Estás seguro de que deseas enviar el parcial? No podrás hacer cambios después.';
+  document.getElementById('modal-fin-msg').textContent = msg;
+  document.getElementById('modal-finalizar').classList.add('show');
+}
+
+async function enviarFinal(tiempoAgotado = false) {
+  if (STATE.enviando) return;
+  STATE.enviando = true;
+  document.getElementById('modal-finalizar').classList.remove('show');
+
+  if (STATE.timerInterval) clearInterval(STATE.timerInterval);
+
+  try {
+    const r = await api('enviar');
+    if (r.ok) {
+      mostrarConfirmacion(r);
+    } else {
+      // si el servidor dice tiempo agotado, mostrar de todas formas
+      mostrarConfirmacion({ codigo_confirmacion: r.error || '—' });
+    }
+  } catch(e) {
+    mostrarConfirmacion({ codigo_confirmacion: 'Error de conexión — contacta al docente' });
+  }
+
+  document.exitFullscreen && document.exitFullscreen().catch(()=>{});
+}
+
+function mostrarConfirmacion(r) {
+  const hora = new Date().toLocaleTimeString('es-CO', {hour:'2-digit',minute:'2-digit'});
+  document.getElementById('conf-mensaje').textContent =
+    `Tu parcial fue enviado a las ${hora}.`;
+  document.getElementById('conf-codigo').textContent =
+    r.codigo_confirmacion || '—';
+  showScreen('screen-confirmacion');
+  document.getElementById('watermark').style.display = 'none';
+  quitarEventosSeguridad();
+}
+
+// ── LIGHTBOX ──────────────────────────────────────────────
+function openLightbox(src) {
+  document.getElementById('lightbox-img').src = src;
+  document.getElementById('lightbox').classList.add('show');
+}
+function closeLightbox() {
+  document.getElementById('lightbox').classList.remove('show');
+}
+
+// ══════════════════════════════════════════════════════════
+//  SEGURIDAD
+// ══════════════════════════════════════════════════════════
+let securityHandlers = {};
+
+function registrarEventosSeguridad() {
+  securityHandlers.fullscreen = () => {
+    if (!document.fullscreenElement) registrarInfraccion('fullscreenchange');
+  };
+  securityHandlers.visibility = () => {
+    if (document.hidden) registrarInfraccion('visibilitychange');
+  };
+  securityHandlers.blur = () => registrarInfraccion('window_blur');
+  securityHandlers.beforeunload = (e) => {
+    e.preventDefault(); e.returnValue = '';
+    registrarInfraccion('beforeunload');
+  };
+  securityHandlers.contextmenu = e => e.preventDefault();
+  securityHandlers.copy   = e => e.preventDefault();
+  securityHandlers.cut    = e => e.preventDefault();
+  securityHandlers.paste  = e => e.preventDefault();
+  securityHandlers.keydown = bloquearTeclas;
+
+  document.addEventListener('fullscreenchange', securityHandlers.fullscreen);
+  document.addEventListener('visibilitychange', securityHandlers.visibility);
+  window.addEventListener('blur',         securityHandlers.blur);
+  window.addEventListener('beforeunload', securityHandlers.beforeunload);
+  document.addEventListener('contextmenu',securityHandlers.contextmenu);
+  document.addEventListener('copy',       securityHandlers.copy);
+  document.addEventListener('cut',        securityHandlers.cut);
+  document.addEventListener('paste',      securityHandlers.paste);
+  document.addEventListener('keydown',    securityHandlers.keydown);
+}
+
+function quitarEventosSeguridad() {
+  document.removeEventListener('fullscreenchange', securityHandlers.fullscreen);
+  document.removeEventListener('visibilitychange', securityHandlers.visibility);
+  window.removeEventListener('blur',         securityHandlers.blur);
+  window.removeEventListener('beforeunload', securityHandlers.beforeunload);
+  document.removeEventListener('contextmenu',securityHandlers.contextmenu);
+  document.removeEventListener('copy',       securityHandlers.copy);
+  document.removeEventListener('cut',        securityHandlers.cut);
+  document.removeEventListener('paste',      securityHandlers.paste);
+  document.removeEventListener('keydown',    securityHandlers.keydown);
+}
+
+function bloquearTeclas(e) {
+  const bloqueados = ['F12','F5'];
+  if (bloqueados.includes(e.key)) { e.preventDefault(); return; }
+  if (e.ctrlKey || e.metaKey) {
+    if (['c','v','x','a','p','s','u','f','r'].includes(e.key.toLowerCase())) {
+      e.preventDefault(); return;
+    }
+  }
+  if ((e.ctrlKey || e.metaKey) && e.shiftKey && ['i','j','c'].includes(e.key.toLowerCase())) {
+    e.preventDefault();
+  }
+}
+
+// Antirrebote de 2 segundos para infracciones
+async function registrarInfraccion(tipo) {
+  if (STATE.enviando) return;
+  const ahora = Date.now();
+  if (ahora - STATE.lastInfraccion < 2000) return; // antirrebote
+  STATE.lastInfraccion = ahora;
+
+  try {
+    const r = await api('registrarInfraccion', {
+      tipo_evento: tipo,
+      pregunta_actual: STATE.preguntaActual + 1,
+      tiempo_restante: STATE.tiempoRestante,
+    });
+
+    if (!r.ok) return;
+    STATE.infracciones = r.infracciones;
+    updateInfractionUI();
+
+    if (r.accion === 'CIERRE') {
+      document.getElementById('modal-cierre-codigo').textContent =
+        'El parcial fue cerrado por infracciones.';
+      document.getElementById('modal-cierre').classList.add('show');
+      if (STATE.timerInterval) clearInterval(STATE.timerInterval);
+      STATE.enviando = true;
+      document.exitFullscreen && document.exitFullscreen().catch(()=>{});
+      return;
+    }
+
+    // Mostrar advertencia y reactivar pantalla completa
+    const modalId = r.infracciones === 1 ? 'modal-adv1' : 'modal-adv2';
+    document.getElementById(modalId).classList.add('show');
+
+  } catch(e) {
+    // Error de red — no bloqueamos al estudiante por esto
+    console.warn('No se pudo registrar la infracción:', e);
+  }
+}
+
+function volverAlExamen() {
+  document.getElementById('modal-adv1').classList.remove('show');
+  document.getElementById('modal-adv2').classList.remove('show');
+  // Reactivar pantalla completa
+  if (!document.fullscreenElement) {
+    document.documentElement.requestFullscreen().catch(()=>{});
+  }
+}
+
+function updateInfractionUI() {
+  const el = document.getElementById('infraction-counter');
+  el.textContent = `⚠️ Advertencias: ${STATE.infracciones}/${STATE.maxAdvertencias}`;
+  el.classList.toggle('danger', STATE.infracciones >= STATE.maxAdvertencias);
+}
+
+// ── ENTER en login ────────────────────────────────────────
+document.addEventListener('keydown', e => {
+  const s = document.querySelector('.screen.active');
+  if (s && s.id === 'screen-login' && e.key === 'Enter') doLogin();
+});
+</script>
+</body>
+</html>
